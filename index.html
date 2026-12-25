@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#131d38">
+  <title>Merry Christmas — For u</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,680;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas (active on Page 2) -->
+  <div id="canvas-container" aria-hidden="true"></div>
+
+  <!-- Shared Anime Twilight Sky Backdrop -->
+  <div class="sky-wash" aria-hidden="true">
+    <div class="sky-moon-glow"></div>
+    <div class="sky-stars"></div>
+    <div class="sky-bokeh"></div>
+  </div>
+
+  <!-- Discreet Mute/Unmute Toggle (Strictly visible on Page 2 & Page 4 only) -->
+  <button
+    id="mute-btn"
+    class="mute-btn is-hidden"
+    type="button"
+    aria-pressed="false"
+    aria-label="Bisukan musik"
+    title="Bisukan / Nyalakan musik"
+  >
+    <svg class="mute-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5v5h3.2L12 18.8V5.2L7.2 9.5H4z" fill="currentColor"/>
+      <path id="mute-wave-inner" d="M15.4 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <path id="mute-wave-outer" d="M18.1 6.7a7.5 7.5 0 0 1 0 10.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <path id="mute-slash" d="M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" hidden/>
+    </svg>
+  </button>
+
+  <!-- WebGL Unavailable Fallback -->
+  <div id="webgl-fallback" class="webgl-fallback is-hidden" role="status">
+    <p class="fallback-title">Tree Christmas not found</p>
+    <p class="fallback-copy">
+      Perangkat ini belum mengaktifkan WebGL. Kamu tetap bisa menikmati bilik foto dan halaman rahasia.
+    </p>
+    <button id="webgl-continue" class="btn btn-primary" type="button">Lanjut ke Bilik Foto</button>
+  </div>
+
+  <main id="app">
+    <!-- ================================================================
+         PAGE 1 — LOGIN SCREEN (Anime Winter Christmas Hero Card)
+         ================================================================ -->
+    <section id="page-login" class="page is-active" aria-labelledby="login-title">
+      <div class="snow-field" aria-hidden="true"></div>
+      <div class="login-layout">
+        <!-- Delicate Top Pill Bar inspired by anime dashboard framing -->
+        <header class="login-topbar" aria-label="Navigasi suasana">
+          <div class="topbar-badges">
+            <span class="topbar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 4.8L19 9.5l-4 3.4 1.2 5.1L12 15.2 7.8 18l1.2-5.1-4-3.4 5.1-1.7L12 3z"/>
+              </svg>
+            </span>
+            <span class="topbar-pill">25 Desember · 2026</span>
+          </div>
+          <p class="topbar-brand">Merry Christmas</p>
+          <div class="topbar-status" aria-hidden="true">
+            <span class="topbar-chip">Winter Edition</span>
+          </div>
+        </header>
+
+        <!-- Frosted-Paper Hero Card -->
+        <article class="login-hero">
+          <div class="login-copy">
+            <p class="kicker">A cozy winter twilight</p>
+            <h1 id="login-title" class="login-title">Log in</h1>
+            <p id="login-microcopy" class="login-micro" aria-live="polite">
+              I'm saving this snow day for you.
+            </p>
+
+            <form id="login-form" class="login-form" novalidate>
+              <div class="login-fields">
+                <label class="field" for="visitor-name">
+                  <span class="field-label">Name</span>
+                  <input
+                    id="visitor-name"
+                    name="visitorName"
+                    type="text"
+                    autocomplete="given-name"
+                    maxlength="40"
+                    placeholder="Whats your name?"
+                    required
+                  >
+                </label>
+
+                <label class="field" for="visitor-passcode">
+                  <span class="field-label">Passcode</span>
+                  <input
+                    id="visitor-passcode"
+                    name="passcode"
+                    type="password"
+                    autocomplete="off"
+                    maxlength="40"
+                    placeholder="Input Code"
+                    required
+                  >
+                </label>
+              </div>
+
+              <div class="login-actions">
+                <button id="login-submit" class="btn btn-primary login-submit" type="submit">
+                  <span>Log in to Christmas Eve</span>
+                  <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <p id="login-error" class="form-error" role="alert" aria-live="assertive"></p>
+              </div>
+            </form>
+          </div>
+
+          <!-- Shinkai / Ghibli-inspired Anime Winter Twilight Illustration -->
+          <div class="login-art" aria-hidden="true">
+            <svg class="login-illustration" viewBox="0 0 460 540" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="artSky" x1="0" y1="0" x2="0.15" y2="1">
+                  <stop offset="0%" stop-color="#111a34"/>
+                  <stop offset="32%" stop-color="#273d6b"/>
+                  <stop offset="64%" stop-color="#697ca5"/>
+                  <stop offset="86%" stop-color="#d8b9b2"/>
+                  <stop offset="100%" stop-color="#f0dcc2"/>
+                </linearGradient>
+                <radialGradient id="artMoonHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.95"/>
+                  <stop offset="28%" stop-color="#f2c97d" stop-opacity="0.55"/>
+                  <stop offset="65%" stop-color="#e8b89a" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#e8b89a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="doorGlow" cx="50%" cy="55%" r="58%">
+                  <stop offset="0%" stop-color="#ffe7b0" stop-opacity="0.9"/>
+                  <stop offset="50%" stop-color="#f2c97d" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#f2c97d" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="snowSlope" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f6f4ef"/>
+                  <stop offset="100%" stop-color="#c9cfdf"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Sky -->
+              <rect width="460" height="540" fill="url(#artSky)"/>
+
+              <!-- Subtle Anime Comet / Starlight Streak -->
+              <path d="M40 72 L195 148" stroke="#fff7e6" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+              <circle cx="195" cy="148" r="2.6" fill="#fffaf0" opacity="0.9"/>
+
+              <!-- Moon & Glow -->
+              <circle cx="332" cy="122" r="108" fill="url(#artMoonHalo)"/>
+              <circle cx="332" cy="122" r="30" fill="#fff9ef"/>
+              <circle cx="322" cy="116" r="28" fill="#fdf1da" opacity="0.28"/>
+
+              <!-- Soft Pastel Clouds -->
+              <path d="M-20 278 Q60 245 140 270 Q210 240 290 268 Q380 248 480 275 L480 340 L-20 340 Z" fill="#b9a9c2" opacity="0.28"/>
+              <path d="M-20 302 Q90 272 195 294 Q305 266 480 298 L480 355 L-20 355 Z" fill="#ebd2c5" opacity="0.34"/>
+
+              <!-- Stars -->
+              <g fill="#f6f4ef">
+                <circle cx="52" cy="48" r="1.5" opacity="0.9"/>
+                <circle cx="108" cy="86" r="1.2" opacity="0.75"/>
+                <circle cx="164" cy="44" r="1.9" opacity="0.95"/>
+                <circle cx="228" cy="72" r="1.1" opacity="0.7"/>
+                <circle cx="270" cy="42" r="1.6" opacity="0.85"/>
+                <circle cx="404" cy="58" r="1.4" opacity="0.9"/>
+                <circle cx="88" cy="158" r="1.3" opacity="0.65"/>
+                <circle cx="242" cy="186" r="1.1" opacity="0.6"/>
+                <circle cx="398" cy="196" r="1.5" opacity="0.75"/>
+              </g>
+              <!-- Twinkling 4-point sparkles -->
+              <g fill="#f2c97d">
+                <path d="M126 112 l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" opacity="0.85"/>
+                <path d="M380 144 l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" opacity="0.8"/>
+              </g>
+
+              <!-- Distant Twilight Hills -->
+              <path d="M0 342 C96 296 172 320 250 286 C332 252 390 292 460 272 L460 540 L0 540 Z" fill="#253658"/>
+
+              <!-- Stylized Pines -->
+              <g fill="#192c34">
+                <path d="M40 374 L78 242 L116 374 Z"/>
+                <path d="M76 378 L112 270 L148 378 Z"/>
+                <path d="M320 368 L356 248 L392 368 Z"/>
+                <path d="M362 384 L402 224 L442 384 Z"/>
+              </g>
+              <!-- Soft snow caps on pines -->
+              <g fill="#f6f4ef" opacity="0.62">
+                <path d="M78 242 L62 294 Q78 286 94 294 Z"/>
+                <path d="M356 248 L342 294 Q356 286 370 294 Z"/>
+                <path d="M402 224 L384 282 Q402 274 420 282 Z"/>
+              </g>
+
+              <!-- Cozy Snowy Cabin & Lantern Glow -->
+              <circle cx="222" cy="368" r="96" fill="url(#doorGlow)"/>
+              <g transform="translate(154,274)">
+                <rect x="20" y="54" width="102" height="84" rx="4" fill="#f6f4ef"/>
+                <rect x="20" y="54" width="102" height="84" rx="4" fill="none" stroke="#c9b8aa" stroke-width="1.5"/>
+                <!-- Roof -->
+                <polygon points="4,58 71,10 138,58" fill="#8d4454"/>
+                <path d="M6 56 L71 10 L136 56 Q116 64 98 54 Q71 66 44 54 Q24 64 6 56 Z" fill="#f6f4ef"/>
+                <!-- Glowing Arch Door -->
+                <rect x="55" y="84" width="32" height="54" rx="16" fill="#f2c97d"/>
+                <rect x="59" y="88" width="24" height="46" rx="12" fill="#ffdf99"/>
+                <circle cx="77" cy="112" r="2.2" fill="#8d4454"/>
+                <!-- Warm Windows -->
+                <rect x="30" y="88" width="16" height="18" rx="3" fill="#ffdf99"/>
+                <rect x="96" y="88" width="16" height="18" rx="3" fill="#ffdf99"/>
+                <!-- Tiny Wreath -->
+                <circle cx="71" cy="70" r="6" fill="none" stroke="#2d5a46" stroke-width="3"/>
+                <circle cx="71" cy="64" r="2" fill="#c46b7a"/>
+              </g>
+
+              <!-- Snow Ground & Soft Path -->
+              <path d="M0 416 C125 384 245 432 460 392 L460 540 L0 540 Z" fill="url(#snowSlope)"/>
+              <path d="M208 412 C194 456 168 498 144 540 L292 540 C268 498 242 456 238 412 Z" fill="#e6cfbe" opacity="0.58"/>
+
+              <!-- Tiny Fairy Lights String -->
+              <path d="M128 352 Q222 396 334 344" fill="none" stroke="#c9964a" stroke-width="1" opacity="0.65"/>
+              <g fill="#ffe9b3">
+                <circle cx="152" cy="364" r="2.8"/>
+                <circle cx="192" cy="374" r="2.6"/>
+                <circle cx="240" cy="374" r="3"/>
+                <circle cx="284" cy="362" r="2.6"/>
+                <circle cx="318" cy="350" r="2.8"/>
+              </g>
+
+              <!-- Falling Snow Dots -->
+              <g fill="#fffdf9" opacity="0.88">
+                <circle cx="34" cy="212" r="2.2"/>
+                <circle cx="132" cy="196" r="1.8"/>
+                <circle cx="212" cy="242" r="2.1"/>
+                <circle cx="308" cy="222" r="1.7"/>
+                <circle cx="424" cy="252" r="2.2"/>
+                <circle cx="76" cy="342" r="2"/>
+                <circle cx="282" cy="322" r="1.8"/>
+                <circle cx="164" cy="456" r="2.3"/>
+                <circle cx="342" cy="462" r="1.9"/>
+              </g>
+            </svg>
+            <p class="login-art-caption">starlight, soft snow &amp; a warm lantern door</p>
+          </div>
+        </article>
+
+        <!-- Chapter Preview Pills matching the dashboard rhythm -->
+        <div class="login-chapters" aria-hidden="true">
+          <div class="chapter-pill">
+            <span class="chapter-num">01</span>
+            <div>
+              <strong>Christmas Tree</strong>
+              <span>Rotate 360° &amp; Find a Star</span>
+            </div>
+          </div>
+          <div class="chapter-pill">
+            <span class="chapter-num">02</span>
+            <div>
+              <strong>Photostrip Booth</strong>
+              <span>4 photostrip frames</span>
+            </div>
+          </div>
+          <div class="chapter-pill">
+            <span class="chapter-num">03</span>
+            <div>
+              <strong>Secret Message</strong>
+              <span>Letter &amp; flying saucer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PAGE 2 — DASHBOARD & 360° 3D CHRISTMAS TREE
+         ================================================================ -->
+    <section id="page-tree" class="page page-tree" aria-label="Pohon Natal tiga dimensi">
+      <div class="tree-badge">
+        <span class="tree-badge-dot" aria-hidden="true"></span>
+        <span>Merry Christmas · <strong id="tree-user-name">You</strong></span>
+      </div>
+
+      <p class="tree-hint">
+        Drag 360° to rotate the tree · Tap the star at the top to proceed
+      </p>
+    </section>
+
+    <!-- ================================================================
+         PAGE 3 — DEDICATED PHOTOSTRIP BOOTH (4 Templates)
+         ================================================================ -->
+    <section id="page-booth" class="page" aria-labelledby="booth-title">
+      <div class="snow-field" aria-hidden="true"></div>
+      <div class="booth-shell">
+        <header class="booth-header">
+          <div>
+            <p class="kicker">Photostrip Booth · 4 Frames Available</p>
+            <h2 id="booth-title" class="display">Photostrip Tonight</h2>
+            <p class="lede">
+              Choose 1 from the 4 photostrip templates below, then take an automatic pose with a 3-second countdown.
+            </p>
+          </div>
+          <span class="booth-step-pill" aria-hidden="true">Chapter 02 / 03</span>
+        </header>
+
+        <!-- 4 Selectable Photostrip Templates -->
+        <div id="template-picker" class="template-picker" role="radiogroup" aria-label="Pilih template photostrip"></div>
+
+        <!-- Camera + Live Preview Canvas -->
+        <div class="booth-workspace">
+          <div class="booth-stage">
+            <div id="camera-viewport" class="camera-viewport">
+              <video id="booth-video" autoplay muted playsinline></video>
+
+              <div id="booth-countdown" class="booth-countdown is-hidden" aria-live="polite">
+                <span id="booth-countdown-number">3</span>
+              </div>
+
+              <div id="booth-shot-badge" class="shot-badge is-hidden">
+                Pose <span id="booth-shot-index">1</span> / <span id="booth-shot-total">3</span>
+              </div>
+
+              <div id="booth-flash" class="booth-flash" aria-hidden="true"></div>
+
+              <div id="booth-fallback" class="booth-fallback is-hidden" role="status">
+                <p class="fallback-title">Camera not accessible</p>
+                <p id="booth-fallback-copy" class="fallback-copy">
+                  Camera permission denied or device has no camera. You can still proceed to the secret page at any time.
+                </p>
+                <button id="booth-retry-camera" class="btn btn-ghost" type="button">Try Opening Camera Again</button>
+              </div>
+            </div>
+
+            <div class="booth-status-row">
+              <p id="booth-status" class="booth-status" aria-live="polite">Preparing camera lens…</p>
+              <p id="booth-error" class="form-error" role="alert"></p>
+            </div>
+          </div>
+
+          <aside class="strip-column">
+            <p class="strip-label">Pratinjau Strip</p>
+            <div class="strip-frame">
+              <canvas
+                id="photostrip-canvas"
+                class="strip-canvas"
+                width="600"
+                height="1800"
+                aria-label="Pratinjau photostrip"
+              ></canvas>
+            </div>
+            <p id="selected-template-label" class="strip-caption">Template 1</p>
+          </aside>
+        </div>
+
+        <footer class="booth-controls">
+          <button id="booth-start" class="btn btn-primary" type="button">Start the Photo Session</button>
+          <button id="booth-retake" class="btn btn-ghost is-hidden" type="button">Retake Photo</button>
+          <button id="booth-download" class="btn btn-ghost is-hidden" type="button">Download PNG</button>
+          <button id="booth-continue" class="btn btn-primary is-hidden" type="button">Continue to Secret Page</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PAGE 4 — SECRET PAGE (Admin Message + Paper Airplane Wish Finale)
+         ================================================================ -->
+    <section id="page-secret" class="page" aria-labelledby="secret-heading">
+      <div class="snow-field snow-field-dense" aria-hidden="true"></div>
+      <div class="star-field" aria-hidden="true"></div>
+
+      <div id="secret-content" class="secret-content">
+        <!-- Part A — Personal Message from MJ -->
+        <article id="admin-letter" class="letter-card">
+          <p class="kicker rise">a short message from MJ</p>
+          <h2 id="secret-heading" class="display rise">
+            Merry Christmas, <em id="secret-name">You</em>.
+          </h2>
+          <p class="letter-body rise">
+            Under this winter sky where snow is slowly falling, I want to say thank you
+            for coming this far. May Christmas Eve bring you a peaceful warmth—a little laughter,
+            a restful night's sleep, and a lighter heart.
+          </p>
+          <p class="letter-body rise">
+            Wishing you all a christmas full of smiles, love, and countless blessings! may this seasson bring peace, happiness, and beautiful moments to cherish, Merry Christmas and i wish we all win in life.
+          </p>
+          <p class="letter-sign rise">
+            <span>warmly</span>
+            <strong id="secret-sender">MJ</strong>
+          </p>
+        </article>
+
+        <!-- Part B — User Christmas Wish & Fold Into Paper Plane -->
+        <form id="wish-form" class="wish-card" novalidate>
+          <label class="field" for="wish-text">
+            <span class="field-label">Your Christmas Wishes</span>
+            <textarea
+              id="wish-text"
+              name="wish"
+              rows="4"
+              maxlength="280"
+              placeholder="Write down the hopes you want to make come true…"
+            ></textarea>
+          </label>
+          <div class="wish-footer">
+            <p id="wish-error" class="form-error" role="alert"></p>
+            <button id="wish-submit" class="btn btn-primary" type="submit">
+              <span>Send Your Wishes</span>
+              <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Stylized SVG Paper Airplane + Sparkles -->
+      <div id="paper-plane" class="paper-plane" hidden aria-hidden="true">
+        <svg viewBox="0 0 130 86">
+          <defs>
+            <linearGradient id="planeWingTop" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="100%" stop-color="#efe8dc"/>
+            </linearGradient>
+            <linearGradient id="planeWingFold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f2c97d"/>
+              <stop offset="100%" stop-color="#d49e4c"/>
+            </linearGradient>
+          </defs>
+          <polygon points="4,42 122,10 74,76 58,48" fill="url(#planeWingTop)" stroke="#c9964a" stroke-width="1.4" stroke-linejoin="round"/>
+          <polygon points="4,42 58,48 44,32" fill="url(#planeWingFold)"/>
+          <polygon points="58,48 122,10 44,32" fill="#fffaf0" opacity="0.92"/>
+          <path d="M58 48 L122 10" fill="none" stroke="#c46b7a" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M58 48 L74 76" fill="none" stroke="#c9964a" stroke-width="1.1"/>
+        </svg>
+      </div>
+      <div id="plane-sparkles" class="plane-sparkles" aria-hidden="true"></div>
+
+      <!-- Peaceful Closing Screen -->
+      <div id="closing-screen" class="closing-screen" hidden>
+        <div class="closing-star" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M24 4l3.8 14.2L42 22l-14.2 3.8L24 40l-3.8-14.2L6 22l14.2-3.8L24 4z" fill="#f2c97d"/>
+          </svg>
+        </div>
+        <p id="closing-copy" class="closing-copy"></p>
+        <p class="closing-fin">— Fin.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
